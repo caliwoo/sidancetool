@@ -7,6 +7,13 @@
   // ── Style catalog ──────────────────────────────────────────────────
   const STYLES = [
     {
+      id: 'ride',
+      title: 'Ride — El desvanecimiento misterioso',
+      subtitle: 'Comedia: Hombre desaparece y aparece en un auto',
+      tag: 'Comedia',
+      thumb: 'radial-gradient(80% 80% at 50% 0%,#FF6B9D 0%,transparent 55%),radial-gradient(100% 80% at 100% 100%,#00D9FF 0%,transparent 50%),linear-gradient(180deg,#0B0520 0%,#1A0B3A 100%)',
+    },
+    {
       id: 'chiste1',
       title: 'Borracho llega a un bar, el bartender lo echa',
       subtitle: 'Escena cómica en un bar con dos personajes',
