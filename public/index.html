@@ -26,6 +26,14 @@
       <p class="tagline">Inteligencia Artificial con sentido del humor</p>
     </header>
 
+    <!-- View switcher -->
+    <div class="view-tabs" id="view-tabs">
+      <button class="view-tab active" id="tab-create" data-view="create" type="button">Crear</button>
+      <button class="view-tab" id="tab-history" data-view="history" type="button">Historial</button>
+    </div>
+
+    <div id="create-view">
+
     <!-- Card 1: Photos -->
     <div class="glass-card" id="photos-card">
       <div class="section-label">
@@ -91,10 +99,27 @@
     </div>
 
     <div class="cta-spacer"></div>
+
+    </div><!-- /create-view -->
+
+    <!-- History view -->
+    <div id="history-view" hidden>
+      <div class="history-header">
+        <h2 class="history-title">Tus videos generados</h2>
+        <p class="history-hint">⚠ Los enlaces expiran ~48 horas después de crearse — descarga los que quieras conservar</p>
+      </div>
+      <div class="history-grid" id="history-grid"></div>
+      <div class="history-empty" id="history-empty" hidden>
+        <div class="history-empty-emoji">🎬</div>
+        <p>Aún no has generado ningún video</p>
+      </div>
+      <div class="history-loading" id="history-loading">Cargando…</div>
+    </div><!-- /history-view -->
+
   </div><!-- /app-scroll -->
 
   <!-- Sticky bottom CTA -->
-  <div class="cta-bar">
+  <div class="cta-bar" id="cta-bar">
     <button class="cta-btn" id="generate-btn" disabled>
       <span id="cta-text">Añade 1 o 2 fotos de tus personajes</span>
       <svg id="cta-arrow" width="18" height="18" viewBox="0 0 18 18" fill="none" hidden>

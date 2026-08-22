@@ -92,7 +92,19 @@
     },
   ];
 
+  const STYLE_MAP = Object.fromEntries(STYLES.map(s => [s.id, s]));
+
   // ── DOM refs ──────────────────────────────────────────────────────
+  const viewTabs             = document.getElementById('view-tabs');
+  const tabCreate            = document.getElementById('tab-create');
+  const tabHistory           = document.getElementById('tab-history');
+  const createView           = document.getElementById('create-view');
+  const historyView          = document.getElementById('history-view');
+  const historyGrid          = document.getElementById('history-grid');
+  const historyEmpty         = document.getElementById('history-empty');
+  const historyLoading       = document.getElementById('history-loading');
+  const ctaBar               = document.getElementById('cta-bar');
+
   const fileInput           = document.getElementById('file-input');
   const dropZone            = document.getElementById('drop-zone');
   const dropLink            = document.getElementById('drop-link');
@@ -536,6 +548,83 @@
   retryBtn.addEventListener('click', () => {
     resetToIdle();
   });
+
+  // ── View tabs (Crear / Historial) ────────────────────────────────
+
+  function setView(view) {
+    const isHistory = view === 'history';
+    createView.hidden = isHistory;
+    historyView.hidden = !isHistory;
+    ctaBar.hidden = isHistory;
+    tabCreate.classList.toggle('active', !isHistory);
+    tabHistory.classList.toggle('active', isHistory);
+    if (isHistory) loadHistory();
+  }
+
+  tabCreate.addEventListener('click', () => setView('create'));
+  tabHistory.addEventListener('click', () => setView('history'));
+
+  // ── History ───────────────────────────────────────────────────────
+
+  function formatHistoryDate(iso) {
+    try {
+      const d = new Date(iso);
+      const datePart = d.toLocaleDateString('es-PA', { day: 'numeric', month: 'short' });
+      const timePart = d.toLocaleTimeString('es-PA', { hour: '2-digit', minute: '2-digit' });
+      return `${datePart} · ${timePart}`;
+    } catch {
+      return '';
+    }
+  }
+
+  function renderHistory(videos) {
+    historyGrid.innerHTML = '';
+    if (!videos.length) {
+      historyEmpty.hidden = false;
+      return;
+    }
+    historyEmpty.hidden = true;
+
+    videos.forEach(v => {
+      const meta = STYLE_MAP[v.style];
+      const card = document.createElement('div');
+      card.className = 'history-card';
+      card.innerHTML = `
+        <div class="history-card-video-wrap">
+          <video src="${v.videoUrl}" class="history-card-video" controls preload="metadata" playsinline muted></video>
+        </div>
+        <div class="history-card-info">
+          <div class="history-card-top">
+            <span class="history-tag">${(meta && meta.tag) || 'Video'}</span>
+            <span class="history-date">${formatHistoryDate(v.createdAt)}</span>
+          </div>
+          <div class="history-card-title">${(meta && meta.title) || 'Video generado'}</div>
+          <a href="${v.videoUrl}" download="gaggly-video.mp4" class="history-download-btn">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+              <path d="M3 8v5a1 1 0 001 1h8a1 1 0 001-1V8M8 2v8M5 7l3 3 3-3" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Guardar
+          </a>
+        </div>
+      `;
+      historyGrid.appendChild(card);
+    });
+  }
+
+  async function loadHistory() {
+    historyLoading.hidden = false;
+    historyEmpty.hidden = true;
+    try {
+      const res = await fetch('/api/history');
+      const data = await res.json();
+      renderHistory(data.videos || []);
+    } catch (err) {
+      console.warn('History load error:', err);
+      renderHistory([]);
+    } finally {
+      historyLoading.hidden = true;
+    }
+  }
 
   // ── Init ──────────────────────────────────────────────────────────
   updatePhotoUI();
