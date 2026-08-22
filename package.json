@@ -1,7 +1,7 @@
 {
   "name": "seedance-video-generator",
   "version": "1.0.0",
-  "description": "Video generation app using Replicate Seedance 2.0 Fast",
+  "description": "Video generation app using Seedance 2.0 Fast via kie.ai",
   "main": "server.js",
   "type": "module",
   "scripts": {
@@ -11,8 +11,7 @@
   "dependencies": {
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
-    "multer": "^2.1.1",
-    "replicate": "^1.0.1"
+    "multer": "^2.1.1"
   },
   "engines": {
     "node": ">=18.0.0"

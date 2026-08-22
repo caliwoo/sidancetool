@@ -83,6 +83,13 @@
       tag: 'Acción',
       thumb: 'radial-gradient(80% 80% at 50% 0%,#FFC857 0%,transparent 55%),radial-gradient(60% 60% at 100% 100%,#FF8A00 0%,transparent 55%),linear-gradient(180deg,#1A0B00 0%,#0B0520 100%)',
     },
+    {
+      id: 'ride',
+      title: 'The Ride',
+      subtitle: '¿Qué harías si te ofrecen un ride?',
+      tag: 'Comedia',
+      thumb: 'radial-gradient(90% 80% at 50% 100%,#FFD23F 0%,transparent 55%),radial-gradient(70% 60% at 80% 15%,#7B5CFF 0%,transparent 50%),linear-gradient(180deg,#0B0520 0%,#1A0B3A 100%)',
+    },
   ];
 
   // ── DOM refs ──────────────────────────────────────────────────────

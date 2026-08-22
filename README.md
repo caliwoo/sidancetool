@@ -1,6 +1,6 @@
 # Seedance Video Generator
 
-A web application that generates 15-second videos using AI. Upload 1-2 character photos, choose a style, and let Seedance AI create an amazing video.
+A web application that generates 15-second videos using AI. Upload 1-2 character photos, choose a style, and let Seedance AI create an amazing video via kie.ai.
 
 ## Features
 
@@ -25,7 +25,7 @@ A web application that generates 15-second videos using AI. Upload 1-2 character
 
 - **Backend**: Node.js / Express
 - **Frontend**: Vanilla JavaScript
-- **AI**: Seedance 2.0 Fast via kie.ai
+- **AI**: Seedance 2.0 Fast via [kie.ai](https://kie.ai)
 - **Styling**: Custom CSS with Midnight Arcade theme
 
 ## Local Setup
