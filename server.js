@@ -4,6 +4,7 @@ import multer from 'multer';
 import crypto from 'crypto';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import pg from 'pg';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -11,6 +12,36 @@ const PORT = process.env.PORT || 3000;
 
 const KIE_API_KEY = process.env.KIE_API_KEY;
 const KIE_BASE = 'https://api.kie.ai/api/v1';
+
+// ── Video history database (Postgres) ────────────────────────────────
+const DATABASE_URL = process.env.DATABASE_URL;
+const pool = DATABASE_URL ? new pg.Pool({ connectionString: DATABASE_URL }) : null;
+
+if (pool) {
+  pool.on('error', (err) => console.error('Postgres pool error:', err));
+} else {
+  console.warn('DATABASE_URL not set — video history will be disabled');
+}
+
+async function initDb() {
+  if (!pool) return;
+  try {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS videos (
+        id SERIAL PRIMARY KEY,
+        task_id TEXT UNIQUE NOT NULL,
+        style TEXT,
+        video_url TEXT,
+        image_urls JSONB,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+    `);
+    console.log('Video history table ready');
+  } catch (err) {
+    console.error('Failed to initialize video history table:', err);
+  }
+}
+initDb();
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -140,6 +171,15 @@ app.post('/api/generate', upload.array('images', 5), async (req, res) => {
       throw new Error(data.msg || `kie.ai error ${response.status}`);
     }
 
+    // Record the task right away so it shows up in history once it completes
+    if (pool) {
+      pool.query(
+        `INSERT INTO videos (task_id, style, image_urls) VALUES ($1, $2, $3)
+         ON CONFLICT (task_id) DO NOTHING`,
+        [data.data.taskId, style, JSON.stringify(imageUrls)]
+      ).catch(err => console.error('Failed to record video task:', err));
+    }
+
     res.json({ taskId: data.data.taskId, status: 'waiting' });
   } catch (err) {
     console.error('Generate error:', err);
@@ -174,10 +214,19 @@ app.get('/api/status/:taskId', async (req, res) => {
 
     // Normalize state to match frontend expectations
     const stateMap = { waiting: 'starting', queuing: 'starting', generating: 'processing', success: 'succeeded', fail: 'failed' };
+    const status = stateMap[task.state] || task.state;
+
+    // Once a video finishes, save its URL so it shows up in history
+    if (pool && status === 'succeeded' && output) {
+      pool.query(
+        `UPDATE videos SET video_url = $1 WHERE task_id = $2 AND video_url IS NULL`,
+        [output, req.params.taskId]
+      ).catch(err => console.error('Failed to save video URL:', err));
+    }
 
     res.json({
       id: task.taskId,
-      status: stateMap[task.state] || task.state,
+      status,
       output,
       error: task.failMsg || null,
       progress: task.progress || 0,
@@ -185,6 +234,32 @@ app.get('/api/status/:taskId', async (req, res) => {
   } catch (err) {
     console.error('Status error:', err);
     res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/history — list previously generated videos
+app.get('/api/history', async (req, res) => {
+  if (!pool) return res.json({ videos: [] });
+  try {
+    const result = await pool.query(
+      `SELECT task_id, style, video_url, image_urls, created_at
+       FROM videos
+       WHERE video_url IS NOT NULL
+       ORDER BY created_at DESC
+       LIMIT 60`
+    );
+    res.json({
+      videos: result.rows.map(r => ({
+        taskId: r.task_id,
+        style: r.style,
+        videoUrl: r.video_url,
+        imageUrls: r.image_urls,
+        createdAt: r.created_at,
+      })),
+    });
+  } catch (err) {
+    console.error('History fetch error:', err);
+    res.status(500).json({ error: 'Failed to load history' });
   }
 });
 
