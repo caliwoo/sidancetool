@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gaggly — Generador de Videos con IA</title>
+  <link rel="icon" type="image/x-icon" href="favico.ico" />
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=Space+Grotesk:wght@400;500;600;700&family=Archivo+Black&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Background decorative layers -->
+  <div class="bg-base"></div>
+  <div class="bg-dots"></div>
+  <div class="bg-scanlines"></div>
+
+  <!-- Scrollable content -->
+  <div class="app-scroll" id="app-scroll">
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-glow">
+        <img src="gaggly2.png" alt="Gaggly" class="logo-img" />
+      </div>
+      <p class="tagline">Inteligencia Artificial con sentido del humor</p>
+    </header>
+
+    <!-- Card 1: Photos -->
+    <div class="glass-card" id="photos-card">
+      <div class="section-label">
+        <div class="step-badge">1</div>
+        <span class="section-title">Añade 1 o 2 fotos de tus personajes</span>
+      </div>
+
+      <!-- Drop zone (visible when no photos yet) -->
+      <div class="drop-zone" id="drop-zone">
+        <div class="drop-icon-ring">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <path d="M11 4v14M4 11h14" stroke="#0B0520" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="drop-title">
+          Arrastra una imagen <span class="drop-or">o</span>
+          <span class="drop-link" id="drop-link">explora</span>
+        </div>
+        <div class="drop-hint">JPG, PNG, WebP — máx. 10MB cada una</div>
+      </div>
+
+      <!-- 2-slot grid (visible once at least 1 photo exists) -->
+      <div class="photo-grid" id="photo-grid" hidden>
+        <div class="photo-slot" id="slot-0" data-slot="0">
+          <div class="slot-empty-inner">
+            <div class="slot-plus">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M9 3v12M3 9h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="slot-label-text">Personaje 1</span>
+          </div>
+        </div>
+        <div class="photo-slot" id="slot-1" data-slot="1">
+          <div class="slot-empty-inner">
+            <div class="slot-plus">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M9 3v12M3 9h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="slot-label-text">Personaje 2</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Photo count indicator -->
+      <div class="photo-dots" id="photo-dots" hidden>
+        <span class="dot" id="dot-0"></span>
+        <span class="dot" id="dot-1"></span>
+        <span class="dot-status" id="dot-status">1 foto mínimo</span>
+      </div>
+    </div>
+
+    <!-- Card 2: Style selection -->
+    <div class="glass-card" id="styles-card">
+      <div class="section-label">
+        <div class="step-badge">2</div>
+        <span class="section-title">Elige el estilo del video</span>
+      </div>
+      <div class="templates-list" id="templates-list">
+        <!-- injected by app.js -->
+      </div>
+    </div>
+
+    <div class="cta-spacer"></div>
+  </div><!-- /app-scroll -->
+
+  <!-- Sticky bottom CTA -->
+  <div class="cta-bar">
+    <button class="cta-btn" id="generate-btn" disabled>
+      <span id="cta-text">Añade 1 o 2 fotos de tus personajes</span>
+      <svg id="cta-arrow" width="18" height="18" viewBox="0 0 18 18" fill="none" hidden>
+        <path d="M3 9h12M10 4l5 5-5 5" stroke="#0B0520" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- ── Overlay: Generating ── -->
+  <div class="overlay" id="generating-overlay" hidden>
+    <div class="gen-body">
+      <div class="ring-container">
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <defs>
+            <linearGradient id="ring-grad" x1="0" x2="1" y1="0" y2="1">
+              <stop offset="0%"   stop-color="#FF2BD6"/>
+              <stop offset="50%"  stop-color="#7B5CFF"/>
+              <stop offset="100%" stop-color="#2BE1E1"/>
+            </linearGradient>
+          </defs>
+          <circle cx="80" cy="80" r="70" stroke="rgba(255,255,255,.08)" stroke-width="8" fill="none"/>
+          <circle cx="80" cy="80" r="70"
+            stroke="url(#ring-grad)" stroke-width="8" fill="none"
+            stroke-linecap="round"
+            id="ring-arc"
+            stroke-dasharray="0 440"
+            style="transform:rotate(-90deg);transform-origin:80px 80px"/>
+        </svg>
+        <div class="ring-label">
+          <span id="gen-pct">0</span><span class="ring-pct-sign">%</span>
+        </div>
+      </div>
+      <div class="gen-step-text" id="gen-step">Analizando personajes</div>
+      <div class="gen-time-text" id="gen-time">Esto puede tomar ~10 minutos</div>
+      <div class="gen-chip" id="gen-chip">
+        <div class="gen-chip-thumb" id="gen-chip-thumb"></div>
+        <span id="gen-chip-label">Procesando…</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Overlay: Result ── -->
+  <div class="overlay overlay--result" id="result-overlay" hidden>
+    <div class="result-top">
+      <button class="result-back-btn" id="result-back">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <path d="M11 3L5 9l6 6" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <span class="result-title-text">Listo</span>
+      <div style="width:40px"></div>
+    </div>
+    <div class="result-video-area">
+      <video id="result-video" controls autoplay loop playsinline></video>
+    </div>
+    <div class="result-action-row">
+      <a id="download-btn" href="#" download="gaggly-video.mp4" class="result-action-btn">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3 8v5a1 1 0 001 1h8a1 1 0 001-1V8M8 2v8M5 7l3 3 3-3" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Guardar
+      </a>
+      <button id="copy-url-btn" class="result-action-btn">
+        <svg id="copy-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <rect x="5" y="5" width="8" height="9" rx="1.5" stroke="#fff" stroke-width="1.8"/>
+          <path d="M3 11V3a1 1 0 011-1h7" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <svg id="copy-check" width="16" height="16" viewBox="0 0 16 16" fill="none" hidden>
+          <path d="M3 8l4 4 6-6" stroke="#2BE1E1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span id="copy-url-text">Copiar URL</span>
+      </button>
+      <button id="new-btn" class="result-action-btn">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M10 2l3 3-3 3M13 5H6a3 3 0 00-3 3v0a3 3 0 003 3h7" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Nuevo Video
+      </button>
+    </div>
+    <p class="result-expire-note">⚠ Descarga el video pronto — el enlace expira en ~48 horas</p>
+  </div>
+
+  <!-- ── Overlay: Error ── -->
+  <div class="overlay overlay--error" id="error-overlay" hidden>
+    <div class="error-body">
+      <div class="error-emoji">⚠️</div>
+      <p class="error-msg" id="error-message">Algo salió mal</p>
+      <button id="retry-btn" class="retry-btn">Intentar de nuevo</button>
+    </div>
+  </div>
+
+  <!-- ── Source sheet (bottom drawer) ── -->
+  <div class="sheet-backdrop" id="sheet-backdrop" hidden>
+    <div class="source-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">Añadir foto</div>
+
+      <button class="sheet-opt" id="sheet-gallery">
+        <div class="sheet-opt-icon sheet-opt-icon--primary">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <rect x="3" y="3" width="16" height="16" rx="2" stroke="#fff" stroke-width="1.6"/>
+            <circle cx="8" cy="8" r="1.6" stroke="#fff" stroke-width="1.6"/>
+            <path d="M3 15l4-4 5 5M12 13l2-2 5 5" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="sheet-opt-info">
+          <div class="sheet-opt-name">Galería de fotos</div>
+          <div class="sheet-opt-desc">Elegir desde el dispositivo</div>
+        </div>
+        <svg width="8" height="14" viewBox="0 0 8 14" fill="none">
+          <path d="M1 1l6 6-6 6" stroke="rgba(255,255,255,.4)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <button class="sheet-opt" id="sheet-files">
+        <div class="sheet-opt-icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <path d="M6 3h7l4 4v12a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z" stroke="#fff" stroke-width="1.6"/>
+            <path d="M13 3v5h4" stroke="#fff" stroke-width="1.6"/>
+          </svg>
+        </div>
+        <div class="sheet-opt-info">
+          <div class="sheet-opt-name">Archivos</div>
+          <div class="sheet-opt-desc">JPG, PNG, WebP — máx. 10MB</div>
+        </div>
+        <svg width="8" height="14" viewBox="0 0 8 14" fill="none">
+          <path d="M1 1l6 6-6 6" stroke="rgba(255,255,255,.4)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <button class="sheet-cancel" id="sheet-cancel">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- Hidden file input -->
+  <input type="file" id="file-input" accept="image/*" multiple hidden />
+
+  <script src="app.js"></script>
+</body>
+</html>
+
